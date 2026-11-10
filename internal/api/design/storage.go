@@ -598,11 +598,16 @@ var SFTPConfig = Type("SFTPConfig", func() {
 	ConvertTo(types.SFTPConfig{})
 
 	Attribute("address", String)
+	Attribute("port", Int)
 	Attribute("username", String)
 	Attribute("password", String)
 	Attribute("directory", String)
+	Attribute("private_key_path", String)
+	Attribute("private_key_env", String)
+	Attribute("private_key_passphrase_env", String)
+	Attribute("known_hosts_path", String)
 
-	Required("address", "username", "password", "directory")
+	Required("address", "username", "directory")
 })
 
 var URLConfig = Type("URLConfig", func() {

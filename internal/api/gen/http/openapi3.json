@@ -2678,7 +2678,12 @@
         "example": {
           "address": "abc123",
           "directory": "abc123",
+          "known_hosts_path": "abc123",
           "password": "abc123",
+          "port": 1,
+          "private_key_env": "abc123",
+          "private_key_passphrase_env": "abc123",
+          "private_key_path": "abc123",
           "username": "abc123"
         },
         "properties": {
@@ -2690,7 +2695,28 @@
             "example": "abc123",
             "type": "string"
           },
+          "known_hosts_path": {
+            "example": "abc123",
+            "type": "string"
+          },
           "password": {
+            "example": "abc123",
+            "type": "string"
+          },
+          "port": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "private_key_env": {
+            "example": "abc123",
+            "type": "string"
+          },
+          "private_key_passphrase_env": {
+            "example": "abc123",
+            "type": "string"
+          },
+          "private_key_path": {
             "example": "abc123",
             "type": "string"
           },
@@ -2702,7 +2728,6 @@
         "required": [
           "address",
           "username",
-          "password",
           "directory"
         ],
         "type": "object"

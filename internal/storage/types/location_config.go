@@ -6,10 +6,13 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 
-	"github.com/rukavina/sftpblob"
+	_ "github.com/TuSKan/gocloud-ext/blob/sftpblob"
 	"go.artefactual.dev/tools/bucket"
 	"gocloud.dev/blob"
 
@@ -135,29 +138,115 @@ func (c S3Config) OpenBucket(ctx context.Context) (*blob.Bucket, error) {
 }
 
 type SFTPConfig struct {
-	Address   string `json:"address"`
-	Username  string `json:"username"`
-	Password  string `json:"password"`
+	// Address is the SFTP server host name or IP address. It may include a
+	// port (e.g. "example.com:2222") for legacy reasons, but setting Port is
+	// preferred.
+	Address string `json:"address"`
+
+	// Port is the SFTP server port. It overrides any port in Address. If
+	// neither is set the port defaults to 22.
+	Port int `json:"port,omitzero"`
+
+	// Username is the user used to connect to the server.
+	Username string `json:"username"`
+
+	// Password is an optional password for server authentication. It is
+	// ignored when PrivateKeyPath or PrivateKeyEnv is set. Private key
+	// authentication is preferred, because it avoids storing a password in
+	// plain text and disclosing it to the server.
+	Password string `json:"password,omitempty"`
+
+	// Directory is the target directory on the SFTP server, relative to the
+	// server's root directory (e.g. "upload" is "/upload").
 	Directory string `json:"directory"`
+
+	// PrivateKeyPath is an optional path to an SSH private key file to use for
+	// authentication. Make sure the file permissions only allow access to the
+	// necessary user.
+	PrivateKeyPath string `json:"private_key_path,omitempty"`
+
+	// PrivateKeyEnv is the optional name of an environment variable holding a
+	// PEM-encoded SSH private key to use for authentication. The key must
+	// contain real newlines, not escaped ("\n") ones. It is ignored when
+	// PrivateKeyPath is set.
+	PrivateKeyEnv string `json:"private_key_env,omitempty"`
+
+	// PrivateKeyPassphraseEnv is the optional name of an environment variable
+	// holding the passphrase of the private key set by PrivateKeyPath or
+	// PrivateKeyEnv. It must only be set when the private key is encrypted.
+	PrivateKeyPassphraseEnv string `json:"private_key_passphrase_env,omitempty"`
+
+	// KnownHostsPath is an optional path to an SSH "known_hosts" file used to
+	// verify the server's host key. It defaults to "~/.ssh/known_hosts". The
+	// host key is always verified, so the file must exist and include the
+	// server's key.
+	KnownHostsPath string `json:"known_hosts_path,omitempty"`
 }
 
 func (c SFTPConfig) Valid() bool {
-	if c.Address == "" || c.Username == "" || c.Password == "" {
+	if c.Address == "" || c.Username == "" {
 		return false
 	}
-
 	return true
 }
 
 func (c SFTPConfig) OpenBucket(ctx context.Context) (*blob.Bucket, error) {
-	sftpUrl := fmt.Sprintf("sftp://%s:%s@%s/%s", c.Username, c.Password, c.Address, c.Directory)
+	return blob.OpenBucket(ctx, c.url())
+}
 
-	url, err := url.Parse(sftpUrl)
-	if err != nil {
-		return nil, err
+// url returns SFTPConfig as a URL string, using the "sftp" scheme, with any
+// reserved characters escaped.
+//
+// The URL port will take Port when set, but including the port in the Address
+// field (e.g. "example.com:2222") is also supported for legacy reasons. If the
+// port is not set by Port or Address it defaults to 22.
+//
+// The URL includes the password, so it must not be logged.
+func (c SFTPConfig) url() string {
+	user := url.User(c.Username)
+	if c.Password != "" {
+		user = url.UserPassword(c.Username, c.Password)
 	}
 
-	return sftpblob.OpenBucket(url, nil)
+	// Locations saved before the Port field was added may include the port in
+	// the address (e.g. "example.com:22").
+	host, port := c.Address, ""
+	if h, p, err := net.SplitHostPort(c.Address); err == nil {
+		host, port = h, p
+	}
+	if c.Port != 0 {
+		port = strconv.Itoa(c.Port)
+	}
+	if port == "" {
+		port = "22"
+	}
+
+	// JoinHostPort adds the brackets required by IPv6 addresses.
+	host = strings.Trim(host, "[]")
+
+	params := url.Values{}
+	if c.PrivateKeyPath != "" {
+		params.Set("private_key_path", c.PrivateKeyPath)
+	}
+	if c.PrivateKeyEnv != "" {
+		params.Set("private_key_env", c.PrivateKeyEnv)
+	}
+	if c.PrivateKeyPassphraseEnv != "" {
+		params.Set("private_key_passphrase_env", c.PrivateKeyPassphraseEnv)
+	}
+	if c.KnownHostsPath != "" {
+		params.Set("known_hosts_path", c.KnownHostsPath)
+	}
+
+	u := url.URL{
+		Scheme:   "sftp",
+		User:     user,
+		Host:     net.JoinHostPort(host, port),
+		Path:     "/" + c.Directory,
+		RawQuery: params.Encode(),
+	}
+
+	return u.String()
 }
 
 type URLConfig struct {

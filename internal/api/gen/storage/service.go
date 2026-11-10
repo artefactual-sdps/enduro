@@ -501,10 +501,15 @@ type S3Config struct {
 }
 
 type SFTPConfig struct {
-	Address   string
-	Username  string
-	Password  string
-	Directory string
+	Address                 string
+	Port                    *int
+	Username                string
+	Password                *string
+	Directory               string
+	PrivateKeyPath          *string
+	PrivateKeyEnv           *string
+	PrivateKeyPassphraseEnv *string
+	KnownHostsPath          *string
 }
 
 // ShowAipPayload is the payload type of the storage service show_aip method.

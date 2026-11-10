@@ -3049,10 +3049,15 @@ func unmarshalSFTPConfigResponseBodyToStorageSFTPConfig(v *SFTPConfigResponseBod
 		return nil
 	}
 	res := &storage.SFTPConfig{
-		Address:   *v.Address,
-		Username:  *v.Username,
-		Password:  *v.Password,
-		Directory: *v.Directory,
+		Address:                 *v.Address,
+		Port:                    v.Port,
+		Username:                *v.Username,
+		Password:                v.Password,
+		Directory:               *v.Directory,
+		PrivateKeyPath:          v.PrivateKeyPath,
+		PrivateKeyEnv:           v.PrivateKeyEnv,
+		PrivateKeyPassphraseEnv: v.PrivateKeyPassphraseEnv,
+		KnownHostsPath:          v.KnownHostsPath,
 	}
 
 	return res
@@ -3387,10 +3392,15 @@ func marshalStorageSFTPConfigToSFTPConfigRequestBody(v *storage.SFTPConfig) *SFT
 		return nil
 	}
 	res := &SFTPConfigRequestBody{
-		Address:   v.Address,
-		Username:  v.Username,
-		Password:  v.Password,
-		Directory: v.Directory,
+		Address:                 v.Address,
+		Port:                    v.Port,
+		Username:                v.Username,
+		Password:                v.Password,
+		Directory:               v.Directory,
+		PrivateKeyPath:          v.PrivateKeyPath,
+		PrivateKeyEnv:           v.PrivateKeyEnv,
+		PrivateKeyPassphraseEnv: v.PrivateKeyPassphraseEnv,
+		KnownHostsPath:          v.KnownHostsPath,
 	}
 
 	return res
@@ -3451,10 +3461,15 @@ func marshalSFTPConfigRequestBodyToStorageSFTPConfig(v *SFTPConfigRequestBody) *
 		return nil
 	}
 	res := &storage.SFTPConfig{
-		Address:   v.Address,
-		Username:  v.Username,
-		Password:  v.Password,
-		Directory: v.Directory,
+		Address:                 v.Address,
+		Port:                    v.Port,
+		Username:                v.Username,
+		Password:                v.Password,
+		Directory:               v.Directory,
+		PrivateKeyPath:          v.PrivateKeyPath,
+		PrivateKeyEnv:           v.PrivateKeyEnv,
+		PrivateKeyPassphraseEnv: v.PrivateKeyPassphraseEnv,
+		KnownHostsPath:          v.KnownHostsPath,
 	}
 
 	return res

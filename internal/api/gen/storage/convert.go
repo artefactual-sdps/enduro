@@ -54,8 +54,25 @@ func (t *SFTPConfig) ConvertToSFTPConfig() *types.SFTPConfig {
 	v := &types.SFTPConfig{
 		Address:   t.Address,
 		Username:  t.Username,
-		Password:  t.Password,
 		Directory: t.Directory,
+	}
+	if t.Port != nil {
+		v.Port = *t.Port
+	}
+	if t.Password != nil {
+		v.Password = *t.Password
+	}
+	if t.PrivateKeyPath != nil {
+		v.PrivateKeyPath = *t.PrivateKeyPath
+	}
+	if t.PrivateKeyEnv != nil {
+		v.PrivateKeyEnv = *t.PrivateKeyEnv
+	}
+	if t.PrivateKeyPassphraseEnv != nil {
+		v.PrivateKeyPassphraseEnv = *t.PrivateKeyPassphraseEnv
+	}
+	if t.KnownHostsPath != nil {
+		v.KnownHostsPath = *t.KnownHostsPath
 	}
 	return v
 }

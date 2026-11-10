@@ -8,6 +8,28 @@ requests.
 
 ## [Unreleased]
 
+### Security
+
+- Verify the host key of SFTP storage locations. The server's key must be in the
+  location's known hosts file, which defaults to `~/.ssh/known_hosts` for the
+  user running Enduro, or existing SFTP locations will stop working ([#1880])
+
+### Added
+
+- Add port, private key, and known hosts options to the SFTP storage location
+  config ([#1880])
+
+### Changed
+
+- Make the password optional in the SFTP storage location config ([#1880])
+
+### Fixed
+
+- Allow creating SFTP and AMSS storage locations via the API ([#1880])
+- Escape reserved characters in SFTP storage location credentials and paths.
+  Values that were saved percent-encoded as a workaround must now be saved
+  unencoded ([#1880])
+
 ## [0.36.0] - 2026-11-19
 
 ### Added
@@ -513,6 +535,7 @@ Initial release.
 [0.3.0]: https://github.com/artefactual-sdps/enduro/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/artefactual-sdps/enduro/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/artefactual-sdps/enduro/releases/tag/v0.1.0
+[#1880]: https://github.com/artefactual-sdps/enduro/issues/1880
 [#1787]: https://github.com/artefactual-sdps/enduro/issues/1787
 [#1603]: https://github.com/artefactual-sdps/enduro/issues/1603
 [#1769]: https://github.com/artefactual-sdps/enduro/issues/1769

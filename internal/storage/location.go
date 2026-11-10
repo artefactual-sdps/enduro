@@ -100,7 +100,7 @@ func ConvertGoaLocationConfigToLocationConfig(goaConfig goastorage.Config) (type
 		}
 		config.Value = c.ConvertToAMSSConfig()
 	default:
-		return types.LocationConfig{}, fmt.Errorf("unsupported config type: %T", goaConfig)
+		return types.LocationConfig{}, fmt.Errorf("unsupported config type: %q", goaConfig.Kind())
 	}
 
 	if !config.Value.Valid() {

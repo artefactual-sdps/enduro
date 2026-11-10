@@ -1333,6 +1333,7 @@ func TestServiceAddLocation(t *testing.T) {
 			Config:  goastorage.Config{},
 		})
 		assert.Assert(t, res == nil)
+		assert.Equal(t, err.(*goa.ServiceError).Name, "not_valid")
 		assert.ErrorContains(t, err, "unsupported config type")
 	})
 
@@ -1467,6 +1468,100 @@ func TestServiceAddLocation(t *testing.T) {
 			Purpose: enums.LocationPurposeAipStore.String(),
 			Config: goastorage.NewConfigURL(&goastorage.URLConfig{
 				URL: "mem://",
+			}),
+		})
+		assert.NilError(t, err)
+		assert.DeepEqual(t, res, &goastorage.CreateLocationResult{UUID: uuid0.String()})
+	})
+
+	t.Run("Returns location with SFTP config", func(t *testing.T) {
+		attrs := &setUpAttrs{}
+		ctx := t.Context()
+		svc := setUpService(t, ctx, attrs)
+
+		attrs.persistenceMock.
+			EXPECT().
+			CreateLocation(
+				gomock.AssignableToTypeOf(ctx),
+				&goastorage.Location{
+					Name:    "perma-aips-1",
+					Source:  enums.LocationSourceSftp.String(),
+					Purpose: enums.LocationPurposeAipStore.String(),
+					UUID:    uuid0,
+				},
+				&types.LocationConfig{
+					// #nosec G101 -- Fake credentials.
+					Value: &types.SFTPConfig{
+						Address:                 "sftp.example.com",
+						Port:                    2222,
+						Username:                "user",
+						Directory:               "upload",
+						PrivateKeyEnv:           "SFTP_KEY",
+						PrivateKeyPassphraseEnv: "SFTP_KEY_PASS",
+						KnownHostsPath:          "/keys/known_hosts",
+					},
+				},
+			).
+			Return(
+				&goastorage.Location{},
+				nil,
+			)
+
+		res, err := svc.CreateLocation(ctx, &goastorage.CreateLocationPayload{
+			Name:    "perma-aips-1",
+			Source:  enums.LocationSourceSftp.String(),
+			Purpose: enums.LocationPurposeAipStore.String(),
+			// #nosec G101 -- Fake credentials.
+			Config: goastorage.NewConfigSftp(&goastorage.SFTPConfig{
+				Address:                 "sftp.example.com",
+				Port:                    new(2222),
+				Username:                "user",
+				Directory:               "upload",
+				PrivateKeyEnv:           new("SFTP_KEY"),
+				PrivateKeyPassphraseEnv: new("SFTP_KEY_PASS"),
+				KnownHostsPath:          new("/keys/known_hosts"),
+			}),
+		})
+		assert.NilError(t, err)
+		assert.DeepEqual(t, res, &goastorage.CreateLocationResult{UUID: uuid0.String()})
+	})
+
+	t.Run("Returns location with AMSS config", func(t *testing.T) {
+		attrs := &setUpAttrs{}
+		ctx := t.Context()
+		svc := setUpService(t, ctx, attrs)
+
+		attrs.persistenceMock.
+			EXPECT().
+			CreateLocation(
+				gomock.AssignableToTypeOf(ctx),
+				&goastorage.Location{
+					Name:    "perma-aips-1",
+					Source:  enums.LocationSourceAmss.String(),
+					Purpose: enums.LocationPurposeAipStore.String(),
+					UUID:    uuid0,
+				},
+				&types.LocationConfig{
+					Value: &types.AMSSConfig{
+						APIKey:   "Secret1",
+						URL:      "http://localhost:62081",
+						Username: "test",
+					},
+				},
+			).
+			Return(
+				&goastorage.Location{},
+				nil,
+			)
+
+		res, err := svc.CreateLocation(ctx, &goastorage.CreateLocationPayload{
+			Name:    "perma-aips-1",
+			Source:  enums.LocationSourceAmss.String(),
+			Purpose: enums.LocationPurposeAipStore.String(),
+			Config: goastorage.NewConfigAmss(&goastorage.AMSSConfig{
+				APIKey:   "Secret1",
+				URL:      "http://localhost:62081",
+				Username: "test",
 			}),
 		})
 		assert.NilError(t, err)

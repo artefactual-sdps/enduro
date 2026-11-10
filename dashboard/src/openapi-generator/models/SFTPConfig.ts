@@ -36,7 +36,37 @@ export interface SFTPConfig {
      * @type {string}
      * @memberof SFTPConfig
      */
-    password: string;
+    knownHostsPath?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SFTPConfig
+     */
+    password?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof SFTPConfig
+     */
+    port?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof SFTPConfig
+     */
+    privateKeyEnv?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SFTPConfig
+     */
+    privateKeyPassphraseEnv?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SFTPConfig
+     */
+    privateKeyPath?: string;
     /**
      * 
      * @type {string}
@@ -51,7 +81,6 @@ export interface SFTPConfig {
 export function instanceOfSFTPConfig(value: object): value is SFTPConfig {
     if (!('address' in value) || value['address'] === undefined) return false;
     if (!('directory' in value) || value['directory'] === undefined) return false;
-    if (!('password' in value) || value['password'] === undefined) return false;
     if (!('username' in value) || value['username'] === undefined) return false;
     return true;
 }
@@ -68,7 +97,12 @@ export function SFTPConfigFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         
         'address': json['address'],
         'directory': json['directory'],
-        'password': json['password'],
+        'knownHostsPath': json['known_hosts_path'] == null ? undefined : json['known_hosts_path'],
+        'password': json['password'] == null ? undefined : json['password'],
+        'port': json['port'] == null ? undefined : json['port'],
+        'privateKeyEnv': json['private_key_env'] == null ? undefined : json['private_key_env'],
+        'privateKeyPassphraseEnv': json['private_key_passphrase_env'] == null ? undefined : json['private_key_passphrase_env'],
+        'privateKeyPath': json['private_key_path'] == null ? undefined : json['private_key_path'],
         'username': json['username'],
     };
 }
@@ -86,7 +120,12 @@ export function SFTPConfigToJSONTyped(value?: SFTPConfig | null, ignoreDiscrimin
         
         'address': value['address'],
         'directory': value['directory'],
+        'known_hosts_path': value['knownHostsPath'],
         'password': value['password'],
+        'port': value['port'],
+        'private_key_env': value['privateKeyEnv'],
+        'private_key_passphrase_env': value['privateKeyPassphraseEnv'],
+        'private_key_path': value['privateKeyPath'],
         'username': value['username'],
     };
 }

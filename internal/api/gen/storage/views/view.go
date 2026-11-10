@@ -120,10 +120,15 @@ type S3ConfigView struct {
 
 // SFTPConfigView is a type that runs validations on a projected type.
 type SFTPConfigView struct {
-	Address   *string
-	Username  *string
-	Password  *string
-	Directory *string
+	Address                 *string
+	Port                    *int
+	Username                *string
+	Password                *string
+	Directory               *string
+	PrivateKeyPath          *string
+	PrivateKeyEnv           *string
+	PrivateKeyPassphraseEnv *string
+	KnownHostsPath          *string
 }
 
 // URLConfigView is a type that runs validations on a projected type.
@@ -1380,9 +1385,6 @@ func ValidateSFTPConfigView(result *SFTPConfigView) (err error) {
 	}
 	if result.Username == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("username", "result"))
-	}
-	if result.Password == nil {
-		err = goa.MergeErrors(err, goa.MissingFieldError("password", "result"))
 	}
 	if result.Directory == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("directory", "result"))

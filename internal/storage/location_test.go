@@ -88,7 +88,7 @@ func TestNewLocation(t *testing.T) {
 				Config: goastorage.NewConfigSftp(&goastorage.SFTPConfig{
 					Address:   "sftp.example.com",
 					Username:  "test",
-					Password:  "Test123!",
+					Password:  new("Test123!"),
 					Directory: "deposit",
 				}),
 			},

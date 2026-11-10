@@ -4886,7 +4886,23 @@ components:
                 directory:
                     type: string
                     example: abc123
+                known_hosts_path:
+                    type: string
+                    example: abc123
                 password:
+                    type: string
+                    example: abc123
+                port:
+                    type: integer
+                    example: 1
+                    format: int64
+                private_key_env:
+                    type: string
+                    example: abc123
+                private_key_passphrase_env:
+                    type: string
+                    example: abc123
+                private_key_path:
                     type: string
                     example: abc123
                 username:
@@ -4895,12 +4911,16 @@ components:
             example:
                 address: abc123
                 directory: abc123
+                known_hosts_path: abc123
                 password: abc123
+                port: 1
+                private_key_env: abc123
+                private_key_passphrase_env: abc123
+                private_key_path: abc123
                 username: abc123
             required:
                 - address
                 - username
-                - password
                 - directory
         SIPCollection:
             type: array

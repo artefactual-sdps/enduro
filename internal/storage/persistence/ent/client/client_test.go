@@ -16,6 +16,7 @@ import (
 
 	goastorage "github.com/artefactual-sdps/enduro/internal/api/gen/storage"
 	"github.com/artefactual-sdps/enduro/internal/entfilter"
+	"github.com/artefactual-sdps/enduro/internal/storage"
 	"github.com/artefactual-sdps/enduro/internal/storage/enums"
 	"github.com/artefactual-sdps/enduro/internal/storage/persistence"
 	"github.com/artefactual-sdps/enduro/internal/storage/persistence/ent/client"
@@ -1230,10 +1231,15 @@ func TestListLocations(t *testing.T) {
 			UUID:        locationIDs[1],
 			CreatedAt:   "2013-02-03T19:54:00Z",
 			Config: goastorage.NewConfigSftp(&goastorage.SFTPConfig{
-				Address:   "sftp:22",
-				Username:  "user",
-				Password:  "secret",
-				Directory: "upload",
+				Address:                 "sftp:22",
+				Port:                    new(0),
+				Username:                "user",
+				Password:                new("secret"),
+				Directory:               "upload",
+				PrivateKeyPath:          new(""),
+				PrivateKeyEnv:           new(""),
+				PrivateKeyPassphraseEnv: new(""),
+				KnownHostsPath:          new(""),
 			}),
 		},
 		{
@@ -1261,6 +1267,55 @@ func TestListLocations(t *testing.T) {
 			}),
 		},
 	}, cmpopts.IgnoreUnexported(goastorage.Config{}))
+}
+
+// TestReadLocationSFTPConfig checks that a persisted SFTP config is unchanged
+// after it is converted to a Goa type and back, which happens whenever a
+// location is opened. Every SFTPConfig field should be set here, so that the
+// test fails if a field is lost in the conversion.
+func TestReadLocationSFTPConfig(t *testing.T) {
+	t.Parallel()
+
+	for name, config := range map[string]*types.SFTPConfig{
+		// #nosec G101 -- Fake credentials.
+		"All fields": {
+			Address:                 "sftp.example.com",
+			Port:                    2222,
+			Username:                "user",
+			Password:                "secret",
+			Directory:               "upload",
+			PrivateKeyPath:          "/keys/id_ed25519",
+			PrivateKeyEnv:           "SFTP_KEY",
+			PrivateKeyPassphraseEnv: "SFTP_KEY_PASS",
+			KnownHostsPath:          "/keys/known_hosts",
+		},
+		"Required fields only": {
+			Address:   "sftp.example.com",
+			Username:  "user",
+			Directory: "upload",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			entc, c := setUpClientWithHooks(t)
+			entc.Location.Create().
+				SetName("SFTP Location").
+				SetDescription("SFTP location").
+				SetSource(enums.LocationSourceUnspecified).
+				SetPurpose(enums.LocationPurposeAipStore).
+				SetUUID(locationID).
+				SetConfig(types.LocationConfig{Value: config}).
+				SaveX(t.Context())
+
+			loc, err := c.ReadLocation(t.Context(), locationID)
+			assert.NilError(t, err)
+
+			got, err := storage.ConvertGoaLocationConfigToLocationConfig(loc.Config)
+			assert.NilError(t, err)
+			assert.DeepEqual(t, got.Value, config)
+		})
+	}
 }
 
 func TestReadLocation(t *testing.T) {

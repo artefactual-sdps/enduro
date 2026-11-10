@@ -1009,10 +1009,15 @@ type S3ConfigResponseBody struct {
 
 // SFTPConfigResponseBody is used to define fields on response body types.
 type SFTPConfigResponseBody struct {
-	Address   string `form:"address" json:"address" xml:"address"`
-	Username  string `form:"username" json:"username" xml:"username"`
-	Password  string `form:"password" json:"password" xml:"password"`
-	Directory string `form:"directory" json:"directory" xml:"directory"`
+	Address                 string  `form:"address" json:"address" xml:"address"`
+	Port                    *int    `form:"port,omitempty" json:"port,omitempty" xml:"port,omitempty"`
+	Username                string  `form:"username" json:"username" xml:"username"`
+	Password                *string `form:"password,omitempty" json:"password,omitempty" xml:"password,omitempty"`
+	Directory               string  `form:"directory" json:"directory" xml:"directory"`
+	PrivateKeyPath          *string `form:"private_key_path,omitempty" json:"private_key_path,omitempty" xml:"private_key_path,omitempty"`
+	PrivateKeyEnv           *string `form:"private_key_env,omitempty" json:"private_key_env,omitempty" xml:"private_key_env,omitempty"`
+	PrivateKeyPassphraseEnv *string `form:"private_key_passphrase_env,omitempty" json:"private_key_passphrase_env,omitempty" xml:"private_key_passphrase_env,omitempty"`
+	KnownHostsPath          *string `form:"known_hosts_path,omitempty" json:"known_hosts_path,omitempty" xml:"known_hosts_path,omitempty"`
 }
 
 // URLConfigResponseBody is used to define fields on response body types.
@@ -1199,10 +1204,15 @@ type S3ConfigRequestBody struct {
 
 // SFTPConfigRequestBody is used to define fields on request body types.
 type SFTPConfigRequestBody struct {
-	Address   *string `form:"address,omitempty" json:"address,omitempty" xml:"address,omitempty"`
-	Username  *string `form:"username,omitempty" json:"username,omitempty" xml:"username,omitempty"`
-	Password  *string `form:"password,omitempty" json:"password,omitempty" xml:"password,omitempty"`
-	Directory *string `form:"directory,omitempty" json:"directory,omitempty" xml:"directory,omitempty"`
+	Address                 *string `form:"address,omitempty" json:"address,omitempty" xml:"address,omitempty"`
+	Port                    *int    `form:"port,omitempty" json:"port,omitempty" xml:"port,omitempty"`
+	Username                *string `form:"username,omitempty" json:"username,omitempty" xml:"username,omitempty"`
+	Password                *string `form:"password,omitempty" json:"password,omitempty" xml:"password,omitempty"`
+	Directory               *string `form:"directory,omitempty" json:"directory,omitempty" xml:"directory,omitempty"`
+	PrivateKeyPath          *string `form:"private_key_path,omitempty" json:"private_key_path,omitempty" xml:"private_key_path,omitempty"`
+	PrivateKeyEnv           *string `form:"private_key_env,omitempty" json:"private_key_env,omitempty" xml:"private_key_env,omitempty"`
+	PrivateKeyPassphraseEnv *string `form:"private_key_passphrase_env,omitempty" json:"private_key_passphrase_env,omitempty" xml:"private_key_passphrase_env,omitempty"`
+	KnownHostsPath          *string `form:"known_hosts_path,omitempty" json:"known_hosts_path,omitempty" xml:"known_hosts_path,omitempty"`
 }
 
 // URLConfigRequestBody is used to define fields on request body types.
@@ -3457,9 +3467,6 @@ func ValidateSFTPConfigRequestBody(body *SFTPConfigRequestBody) (err error) {
 	}
 	if body.Username == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("username", "body"))
-	}
-	if body.Password == nil {
-		err = goa.MergeErrors(err, goa.MissingFieldError("password", "body"))
 	}
 	if body.Directory == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("directory", "body"))

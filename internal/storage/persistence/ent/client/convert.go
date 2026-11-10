@@ -42,10 +42,15 @@ func locationConfigAsGoa(config types.LocationConfig) (goastorage.Config, bool) 
 		}), true
 	case *types.SFTPConfig:
 		return goastorage.NewConfigSftp(&goastorage.SFTPConfig{
-			Address:   c.Address,
-			Username:  c.Username,
-			Password:  c.Password,
-			Directory: c.Directory,
+			Address:                 c.Address,
+			Port:                    &c.Port,
+			Username:                c.Username,
+			Password:                &c.Password,
+			Directory:               c.Directory,
+			PrivateKeyPath:          &c.PrivateKeyPath,
+			PrivateKeyEnv:           &c.PrivateKeyEnv,
+			PrivateKeyPassphraseEnv: &c.PrivateKeyPassphraseEnv,
+			KnownHostsPath:          &c.KnownHostsPath,
 		}), true
 	case *types.AMSSConfig:
 		return goastorage.NewConfigAmss(&goastorage.AMSSConfig{
