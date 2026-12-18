@@ -37,7 +37,7 @@
     "@vuepic/vue-datepicker": "^14.0.0",
     "@vueuse/core": "^15.0.0",
     "buffer": "^6.0.3",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "eventsource": "^5.1.4",
     "humanize-duration": "^3.35.0",
     "moment": "^2.31.0",
