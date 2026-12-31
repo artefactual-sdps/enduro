@@ -118,6 +118,7 @@ func (c *Configuration) Validate() error {
 	return errors.Join(
 		c.LogFormat.Validate(),
 		c.A3m.Validate(),
+		c.AM.Validate(),
 		c.API.Validate(),
 		c.InternalAPI.Validate(),
 		c.BagIt.Validate(),
@@ -140,6 +141,22 @@ func Read(config *Configuration, configFile string) (found bool, configFileUsed 
 	v.SetDefault("a3m.processing", a3m.ProcessingDefault)
 	v.SetDefault("am.capacity", 20)
 	v.SetDefault("am.pollInterval", 10*time.Second)
+	// Set empty defaults for the transfer source, so that it can be configured
+	// by environment variables when it isn't in the configuration file.
+	for _, key := range []string{
+		"url",
+		"sftp.address",
+		"sftp.username",
+		"sftp.password",
+		"sftp.directory",
+		"sftp.privateKeyPath",
+		"sftp.privateKeyEnv",
+		"sftp.privateKeyPassphraseEnv",
+		"sftp.knownHostsPath",
+	} {
+		v.SetDefault("am.transferSource."+key, "")
+	}
+	v.SetDefault("am.transferSource.sftp.port", 0)
 	v.SetDefault("api.listen", "127.0.0.1:9000")
 	v.SetDefault("bagitvalidator.poolSize", 1)
 	v.SetDefault("debugListen", "127.0.0.1:9001")

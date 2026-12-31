@@ -13,7 +13,7 @@ import (
 	tfs "gotest.tools/v3/fs"
 
 	"github.com/artefactual-sdps/enduro/internal/am"
-	sftp_fake "github.com/artefactual-sdps/enduro/internal/sftp/fake"
+	"github.com/artefactual-sdps/enduro/internal/transfersource/fake"
 )
 
 func TestDeleteTransferActivity(t *testing.T) {
@@ -28,7 +28,7 @@ func TestDeleteTransferActivity(t *testing.T) {
 	type test struct {
 		name   string
 		params am.DeleteTransferActivityParams
-		mock   func(*gomock.Controller) *sftp_fake.MockClient
+		mock   func(*gomock.Controller) *fake.MockLocation
 		errMsg string
 	}
 	for _, tt := range []test{
@@ -37,13 +37,13 @@ func TestDeleteTransferActivity(t *testing.T) {
 			params: am.DeleteTransferActivityParams{
 				Destination: td.Path(),
 			},
-			mock: func(ctrl *gomock.Controller) *sftp_fake.MockClient {
-				client := sftp_fake.NewMockClient(ctrl)
-				client.EXPECT().
+			mock: func(ctrl *gomock.Controller) *fake.MockLocation {
+				location := fake.NewMockLocation(ctrl)
+				location.EXPECT().
 					Delete(mockutil.Context(), td.Path()).
 					Return(nil)
 
-				return client
+				return location
 			},
 		},
 		{
@@ -51,15 +51,15 @@ func TestDeleteTransferActivity(t *testing.T) {
 			params: am.DeleteTransferActivityParams{
 				Destination: td.Join("missing"),
 			},
-			mock: func(ctrl *gomock.Controller) *sftp_fake.MockClient {
-				client := sftp_fake.NewMockClient(ctrl)
-				client.EXPECT().
+			mock: func(ctrl *gomock.Controller) *fake.MockLocation {
+				location := fake.NewMockLocation(ctrl)
+				location.EXPECT().
 					Delete(mockutil.Context(), td.Join("missing")).
 					Return(
 						errors.New("SFTP: unable to remove \"test.txt\": file does not exist"),
 					)
 
-				return client
+				return location
 			},
 			errMsg: fmt.Sprintf("delete transfer: path: %q: %v", td.Join("missing"), errors.New("SFTP: unable to remove \"test.txt\": file does not exist")),
 		},
@@ -68,15 +68,15 @@ func TestDeleteTransferActivity(t *testing.T) {
 			params: am.DeleteTransferActivityParams{
 				Destination: td.Join(filename),
 			},
-			mock: func(ctrl *gomock.Controller) *sftp_fake.MockClient {
-				client := sftp_fake.NewMockClient(ctrl)
-				client.EXPECT().
+			mock: func(ctrl *gomock.Controller) *fake.MockLocation {
+				location := fake.NewMockLocation(ctrl)
+				location.EXPECT().
 					Delete(mockutil.Context(), td.Join(filename)).
 					Return(
 						errors.New("SSH: failed to connect: dial tcp 127.0.0.1:2200: connect: connection refused"),
 					)
 
-				return client
+				return location
 			},
 			errMsg: fmt.Sprintf("delete transfer: path: %q: %v", td.Join(filename), errors.New("SSH: failed to connect: dial tcp 127.0.0.1:2200: connect: connection refused")),
 		},

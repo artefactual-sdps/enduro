@@ -6,23 +6,25 @@ import (
 
 	temporal_tools "go.artefactual.dev/tools/temporal"
 
-	"github.com/artefactual-sdps/enduro/internal/sftp"
+	"github.com/artefactual-sdps/enduro/internal/transfersource"
 )
 
 const DeleteTransferActivityName = "DeleteTransferActivity"
 
 type DeleteTransferActivityParams struct {
+	// Destination is the path of the transfer relative to the root of the
+	// transfer source location.
 	Destination string
 }
 
 type DeleteTransferActivity struct {
-	client sftp.Client
+	location transfersource.Location
 }
 
 type DeleteTransferActivityResult struct{}
 
-func NewDeleteTransferActivity(client sftp.Client) *DeleteTransferActivity {
-	return &DeleteTransferActivity{client: client}
+func NewDeleteTransferActivity(location transfersource.Location) *DeleteTransferActivity {
+	return &DeleteTransferActivity{location: location}
 }
 
 func (a *DeleteTransferActivity) Execute(
@@ -34,7 +36,7 @@ func (a *DeleteTransferActivity) Execute(
 		"destination", params.Destination,
 	)
 
-	err := a.client.Delete(ctx, params.Destination)
+	err := a.location.Delete(ctx, params.Destination)
 	if err != nil {
 		return &DeleteTransferActivityResult{}, fmt.Errorf("delete transfer: path: %q: %v", params.Destination, err)
 	}

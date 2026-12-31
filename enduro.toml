@@ -341,6 +341,54 @@ transferSourcePath = ""
 # Enduro to Archivematica.
 zipPIP = false
 
+# transferSource is the location where Enduro uploads PIPs for Archivematica. It
+# can be a filesystem directory, an SFTP server, or an object store, and it must
+# be the same directory or bucket that transferSourcePath refers to. Set only
+# one of url, bucket, or [am.transferSource.sftp].
+[am.transferSource]
+# url is a filesystem or object store URL, for example:
+# - "file:///mnt/transfers" (a directory shared with Archivematica)
+# - "s3://my-bucket?region=us-west-2&prefix=transfers/"
+# - "azblob://my-container"
+url = ""
+
+# Settings for an S3-compatible bucket, used when url is not set.
+# endpoint = ""
+# bucket = ""
+# accessKey = ""
+# secretKey = ""
+# region = ""
+# pathStyle = false
+
+[am.transferSource.sftp]
+address = ""  # The SFTP server hostname.
+port = 0      # Default: 22.
+username = ""
+
+# password is ignored when a private key is set. Private key authentication is
+# preferred.
+password = ""
+
+# directory is the path of the upload directory, from the root of the SFTP
+# server. The directory must exist.
+directory = ""
+
+# privateKeyPath is the path of a private key file. Alternatively, privateKeyEnv
+# is the name of an environment variable containing the private key.
+privateKeyPath = ""
+privateKeyEnv = ""
+
+# privateKeyPassphraseEnv is the name of an environment variable containing the
+# private key passphrase. Only set it when the private key is encrypted.
+privateKeyPassphraseEnv = ""
+
+# knownHostsPath is the path of an SSH "known_hosts" file that includes the
+# public host key of the SFTP server.
+# Default: "/home/[user]/.ssh/known_hosts" (where [user] is your local user).
+knownHostsPath = ""
+
+# DEPRECATED: use [am.transferSource.sftp]. These settings are only used when
+# [am.transferSource] is empty.
 [am.sftp]
 host = "" # The Archivematica Storage Service hostname.
 port = ""

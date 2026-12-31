@@ -103,35 +103,30 @@ spec:
                 secretKeyRef:
                   name: enduro-am-secret
                   key: transfer_source_path
-            - name: ENDURO_AM_SFTP_HOST
+            - name: ENDURO_AM_TRANSFERSOURCE_SFTP_ADDRESS
               valueFrom:
                 secretKeyRef:
                   name: enduro-am-secret
                   key: sftp_host
-            - name: ENDURO_AM_SFTP_PORT
+            - name: ENDURO_AM_TRANSFERSOURCE_SFTP_PORT
               valueFrom:
                 secretKeyRef:
                   name: enduro-am-secret
                   key: sftp_port
-            - name: ENDURO_AM_SFTP_USER
+            - name: ENDURO_AM_TRANSFERSOURCE_SFTP_USERNAME
               valueFrom:
                 secretKeyRef:
                   name: enduro-am-secret
                   key: sftp_user
-            - name: ENDURO_AM_SFTP_REMOTEDIR
+            - name: ENDURO_AM_TRANSFERSOURCE_SFTP_DIRECTORY
               valueFrom:
                 secretKeyRef:
                   name: enduro-am-secret
                   key: sftp_remote_dir
-            - name: ENDURO_AM_SFTP_KNOWNHOSTSFILE
+            - name: ENDURO_AM_TRANSFERSOURCE_SFTP_KNOWNHOSTSPATH
               value: "/etc/ssh/known_hosts"
-            - name: ENDURO_AM_SFTP_PRIVATEKEY_PATH
+            - name: ENDURO_AM_TRANSFERSOURCE_SFTP_PRIVATEKEYPATH
               value: "/etc/ssh/id_ed25519"
-            - name: ENDURO_AM_SFTP_PRIVATEKEY_PASSPHRASE
-              valueFrom:
-                secretKeyRef:
-                  name: enduro-am-secret
-                  key: sftp_private_key_passphrase
           ports:
             - containerPort: 9001
               name: debug

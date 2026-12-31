@@ -1292,7 +1292,102 @@ zipPIP = false
   receipt before beginning preservation processing. Default value is `false`,
   but can be changed to `true` to zip the bag before delivery.
 
-#### Archivematica SFTP settings
+#### Archivematica transfer source settings
+
+These settings tell Enduro where to upload [PIPs][PIP] so that Archivematica can
+process them. The location can be:
+
+* A filesystem directory that is shared with Archivematica, such as a local
+  directory or a network mount
+* An SFTP server
+* An object store, such as Amazon S3, an S3-compatible service, or [Azure Blob
+  Storage][Azure]
+
+The location must be the same directory or bucket that `transferSourcePath`
+refers to, and it must be configured as a transfer source location in the
+Archivematica [Storage Service]. Enduro needs permission to create and delete
+files in it.
+
+Configure only one type of location.
+
+!!! note
+
+    Object stores can't keep file modification times or empty directories. If
+    you need them, use a filesystem directory or an SFTP server, or set
+    `zipPIP` to `true`.
+
+##### Filesystem or object store URL
+
+**Default values**:
+
+```toml
+[am.transferSource]
+url = ""
+```
+
+* `url`: The URL of the location. For example:
+    * `file:///mnt/transfers` for a filesystem directory. The directory must
+      exist, unless `?create_dir=true` is added to the URL. Archivematica must
+      be able to read the files that Enduro creates, so check the umask and
+      group of the user running Enduro.
+    * `s3://my-bucket?region=us-west-2&prefix=transfers/` for Amazon S3.
+    * `azblob://my-container` for Azure Blob Storage. The Azure authentication
+      settings can be set in `[am.transferSource.azure]`.
+
+An S3-compatible bucket can also be configured with the `endpoint`, `bucket`,
+`accessKey`, `secretKey`, `region`, and `pathStyle` settings, instead of `url`.
+
+##### SFTP server
+
+**Default values**:
+
+```toml
+[am.transferSource.sftp]
+address = ""
+port = 0
+username = ""
+password = ""
+directory = ""
+privateKeyPath = ""
+privateKeyEnv = ""
+privateKeyPassphraseEnv = ""
+knownHostsPath = ""
+```
+
+* `address`: The host name or IP address of the SFTP server.
+* `port`: The port of the SFTP server. The default is port 22.
+* `username`: The user name used to connect to the SFTP server.
+* `password`: The password of the user. It is ignored when a private key is set.
+  We recommend using a private key instead.
+* `directory`: The path of the upload directory, from the root directory of the
+  SFTP server. The directory must exist.
+* `privateKeyPath`: The path of the private key file.
+* `privateKeyEnv`: The name of an environment variable that contains the private
+  key. It is ignored when `privateKeyPath` is set. The key must contain real
+  line breaks, not `\n` characters.
+* `privateKeyPassphraseEnv`: The name of an environment variable that contains
+  the passphrase of the private key. Only set it when the key is encrypted.
+* `knownHostsPath`: The path of an SSH "known_hosts" file that includes the
+  public host key of the SFTP server. The default is `~/.ssh/known_hosts` for
+  the user running Enduro.
+
+#### Archivematica SFTP settings (deprecated)
+
+!!! warning
+
+    The `[am.sftp]` settings are deprecated and will be removed in a future
+    release. They are only used when `[am.transferSource]` is empty. To migrate,
+    move the settings to `[am.transferSource.sftp]`:
+
+    | Deprecated setting               | New setting                                                                         |
+    | -------------------------------- | ----------------------------------------------------------------------------------- |
+    | `am.sftp.host`                   | `address`                                                                           |
+    | `am.sftp.port`                   | `port`, as a number                                                                 |
+    | `am.sftp.user`                   | `username`                                                                          |
+    | `am.sftp.remoteDir`              | `directory`, always from the root of the server and not the user's home directory   |
+    | `am.sftp.knownHostsFile`         | `knownHostsPath`                                                                    |
+    | `am.sftp.privateKey.path`        | `privateKeyPath`, which no longer defaults to `~/.ssh/id_rsa`                       |
+    | `am.sftp.privateKey.passphrase`  | `privateKeyPassphraseEnv`, the name of an environment variable with the passphrase  |
 
 These settings allow Enduro and Archivematica to use the Secure Shell File
 Transfer Protocol (SFTP) for the transfer of [PIPs][PIP] to Archivematica for

@@ -32,8 +32,8 @@ import (
 	"github.com/artefactual-sdps/enduro/internal/config"
 	"github.com/artefactual-sdps/enduro/internal/ingest"
 	ingest_fake "github.com/artefactual-sdps/enduro/internal/ingest/fake"
-	sftp_fake "github.com/artefactual-sdps/enduro/internal/sftp/fake"
 	"github.com/artefactual-sdps/enduro/internal/temporal"
+	transfersource_fake "github.com/artefactual-sdps/enduro/internal/transfersource/fake"
 	watcherfake "github.com/artefactual-sdps/enduro/internal/watcher/fake"
 	"github.com/artefactual-sdps/enduro/internal/workflow/activities"
 	"github.com/artefactual-sdps/enduro/pkg/childwf"
@@ -199,7 +199,7 @@ func (s *ProcessingWorkflowTestSuite) setupAMWorkflowTest(
 	ingestsvc ingest.Service,
 ) {
 	clock := clockwork.NewFakeClock()
-	sftpc := sftp_fake.NewMockClient(ctrl)
+	transferSource := transfersource_fake.NewMockLocation(ctrl)
 	amc := amclient.NewClient(nil, "http://127.0.0.1:0", "", "")
 
 	s.env.RegisterActivityWithOptions(
@@ -207,7 +207,7 @@ func (s *ProcessingWorkflowTestSuite) setupAMWorkflowTest(
 		temporalsdk_activity.RegisterOptions{Name: bagcreate.Name},
 	)
 	s.env.RegisterActivityWithOptions(
-		am.NewUploadTransferActivity(sftpc, 10*time.Second).Execute,
+		am.NewUploadTransferActivity(transferSource, 10*time.Second).Execute,
 		temporalsdk_activity.RegisterOptions{Name: am.UploadTransferActivityName},
 	)
 	s.env.RegisterActivityWithOptions(
@@ -241,7 +241,7 @@ func (s *ProcessingWorkflowTestSuite) setupAMWorkflowTest(
 		temporalsdk_activity.RegisterOptions{Name: activities.CreateStorageAIPActivityName},
 	)
 	s.env.RegisterActivityWithOptions(
-		am.NewDeleteTransferActivity(sftpc).Execute,
+		am.NewDeleteTransferActivity(transferSource).Execute,
 		temporalsdk_activity.RegisterOptions{
 			Name: am.DeleteTransferActivityName,
 		},

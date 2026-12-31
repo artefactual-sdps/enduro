@@ -224,7 +224,8 @@ func (c SFTPConfig) url() string {
 	// JoinHostPort adds the brackets required by IPv6 addresses.
 	host = strings.Trim(host, "[]")
 
-	params := url.Values{}
+	// Don't write a ".attrs" metadata file for each file uploaded.
+	params := url.Values{"metadata": {"skip"}}
 	if c.PrivateKeyPath != "" {
 		params.Set("private_key_path", c.PrivateKeyPath)
 	}

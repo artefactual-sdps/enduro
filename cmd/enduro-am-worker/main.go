@@ -51,10 +51,10 @@ import (
 	"github.com/artefactual-sdps/enduro/internal/persistence"
 	entclient "github.com/artefactual-sdps/enduro/internal/persistence/ent/client"
 	entdb "github.com/artefactual-sdps/enduro/internal/persistence/ent/db"
-	"github.com/artefactual-sdps/enduro/internal/sftp"
 	"github.com/artefactual-sdps/enduro/internal/sipsource"
 	"github.com/artefactual-sdps/enduro/internal/telemetry"
 	"github.com/artefactual-sdps/enduro/internal/temporal"
+	"github.com/artefactual-sdps/enduro/internal/transfersource"
 	"github.com/artefactual-sdps/enduro/internal/version"
 	"github.com/artefactual-sdps/enduro/internal/watcher"
 	"github.com/artefactual-sdps/enduro/internal/workflow/activities"
@@ -258,7 +258,15 @@ func main() {
 			}),
 		)
 		amc := amclient.NewClient(httpClient, cfg.AM.Address, cfg.AM.User, cfg.AM.APIKey)
-		sftpClient := sftp.NewGoClient(logger, cfg.AM.SFTP)
+		transferSource, err := transfersource.New(
+			logger.WithName("transfer-source"),
+			cfg.AM.TransferSource,
+			cfg.AM.SFTP, //nolint:staticcheck // Support the deprecated config.
+		)
+		if err != nil {
+			logger.Error(err, "Error setting up the Archivematica transfer source.")
+			os.Exit(1)
+		}
 
 		w.RegisterActivityWithOptions(
 			activities.NewDownloadActivity(tp.Tracer(activities.DownloadActivityName), wsvc).Execute,
@@ -321,11 +329,11 @@ func main() {
 			temporalsdk_activity.RegisterOptions{Name: archivezip.Name},
 		)
 		w.RegisterActivityWithOptions(
-			am.NewUploadTransferActivity(sftpClient, cfg.AM.PollInterval).Execute,
+			am.NewUploadTransferActivity(transferSource, cfg.AM.PollInterval).Execute,
 			temporalsdk_activity.RegisterOptions{Name: am.UploadTransferActivityName},
 		)
 		w.RegisterActivityWithOptions(
-			am.NewDeleteTransferActivity(sftpClient).Execute,
+			am.NewDeleteTransferActivity(transferSource).Execute,
 			temporalsdk_activity.RegisterOptions{Name: am.DeleteTransferActivityName},
 		)
 		w.RegisterActivityWithOptions(

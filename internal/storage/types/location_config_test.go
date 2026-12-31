@@ -2,25 +2,20 @@ package types_test
 
 import (
 	"context"
-	"crypto/ed25519"
-	"crypto/rand"
 	"encoding/json"
-	"encoding/pem"
 	"net"
 	"os"
 	"path/filepath"
 	"strconv"
 	"testing"
 
-	"github.com/gliderlabs/ssh"
-	"github.com/pkg/sftp"
 	_ "gocloud.dev/blob/memblob"
 	"gocloud.dev/gcerrors"
-	gossh "golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 	"gotest.tools/v3/assert"
 	tfs "gotest.tools/v3/fs"
 
+	"github.com/artefactual-sdps/enduro/internal/sftp/sftptest"
 	"github.com/artefactual-sdps/enduro/internal/storage/types"
 )
 
@@ -324,74 +319,6 @@ func TestLocationConfigDecoding(t *testing.T) {
 	}
 }
 
-// newKey returns a new SSH signer, and its PEM-encoded private key. The private
-// key is encrypted when passphrase is not empty.
-func newKey(t *testing.T, passphrase string) (gossh.Signer, string) {
-	t.Helper()
-
-	_, key, err := ed25519.GenerateKey(rand.Reader)
-	assert.NilError(t, err)
-
-	signer, err := gossh.NewSignerFromKey(key)
-	assert.NilError(t, err)
-
-	var block *pem.Block
-	if passphrase == "" {
-		block, err = gossh.MarshalPrivateKey(key, "")
-	} else {
-		block, err = gossh.MarshalPrivateKeyWithPassphrase(key, "", []byte(passphrase))
-	}
-	assert.NilError(t, err)
-
-	return signer, string(pem.EncodeToMemory(block))
-}
-
-// startSFTPServer starts a test SFTP server that serves the local filesystem,
-// and returns its address. The server accepts the given user when they provide
-// the given password or one of the given keys.
-func startSFTPServer(
-	t *testing.T,
-	hostKey gossh.Signer,
-	user, password string,
-	keys ...ssh.PublicKey,
-) string {
-	t.Helper()
-
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	assert.NilError(t, err)
-
-	srv := &ssh.Server{
-		PasswordHandler: func(ctx ssh.Context, pass string) bool {
-			return ctx.User() == user && pass == password
-		},
-		PublicKeyHandler: func(ctx ssh.Context, key ssh.PublicKey) bool {
-			for _, k := range keys {
-				if ctx.User() == user && ssh.KeysEqual(key, k) {
-					return true
-				}
-			}
-			return false
-		},
-		SubsystemHandlers: map[string]ssh.SubsystemHandler{
-			"sftp": func(sess ssh.Session) {
-				s, err := sftp.NewServer(sess)
-				if err != nil {
-					t.Errorf("SFTP server: %v", err)
-					return
-				}
-				defer s.Close()
-				_ = s.Serve() // Returns when the client disconnects.
-			},
-		},
-	}
-	srv.AddHostKey(hostKey)
-	t.Cleanup(func() { _ = srv.Close() })
-
-	go func() { _ = srv.Serve(ln) }()
-
-	return ln.Addr().String()
-}
-
 // TestSFTPConfigOpenBucket is not parallel because it sets env vars.
 func TestSFTPConfigOpenBucket(t *testing.T) {
 	// Use reserved URL characters to check that they are escaped.
@@ -401,13 +328,13 @@ func TestSFTPConfigOpenBucket(t *testing.T) {
 		password = "p@ss:/?#%&"
 	)
 
-	hostKey, _ := newKey(t, "")
-	otherHostKey, _ := newKey(t, "")
-	plainKey, plainPEM := newKey(t, "")
-	encKey, encPEM := newKey(t, "passphrase")
-	_, unknownPEM := newKey(t, "")
+	hostKey, _ := sftptest.NewKey(t, "")
+	otherHostKey, _ := sftptest.NewKey(t, "")
+	plainKey, plainPEM := sftptest.NewKey(t, "")
+	encKey, encPEM := sftptest.NewKey(t, "passphrase")
+	_, unknownPEM := sftptest.NewKey(t, "")
 
-	addr := startSFTPServer(t, hostKey, user, password, plainKey.PublicKey(), encKey.PublicKey())
+	addr := sftptest.StartServer(t, hostKey, user, password, plainKey.PublicKey(), encKey.PublicKey())
 	host, portStr, err := net.SplitHostPort(addr)
 	assert.NilError(t, err)
 	port, err := strconv.Atoi(portStr)
@@ -593,6 +520,11 @@ func TestSFTPConfigOpenBucket(t *testing.T) {
 			got, err := b.ReadAll(t.Context(), "test.txt")
 			assert.NilError(t, err)
 			assert.Equal(t, string(got), "Testing 1-2-3")
+
+			// Check that no ".attrs" metadata file is written.
+			assert.NilError(t, b.WriteAll(t.Context(), "new.txt", []byte("new"), nil))
+			_, err = os.Stat(filepath.Join(uploadDir, "new.txt.attrs"))
+			assert.ErrorIs(t, err, os.ErrNotExist)
 		})
 	}
 }

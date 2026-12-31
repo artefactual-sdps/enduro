@@ -25,7 +25,9 @@ import (
 	"github.com/artefactual-sdps/enduro/internal/pres"
 	"github.com/artefactual-sdps/enduro/internal/sipsource"
 	"github.com/artefactual-sdps/enduro/internal/storage"
+	"github.com/artefactual-sdps/enduro/internal/storage/types"
 	"github.com/artefactual-sdps/enduro/internal/temporal"
+	"github.com/artefactual-sdps/enduro/internal/transfersource"
 	"github.com/artefactual-sdps/enduro/internal/watcher"
 )
 
@@ -406,4 +408,31 @@ aipCompressionLevel = 10`,
 			assert.DeepEqual(t, c, tc.want)
 		})
 	}
+}
+
+func TestConfigReadTransferSource(t *testing.T) {
+	// This test isn't parallel because it sets env vars. The transfer source
+	// isn't in the config file.
+	t.Setenv("ENDURO_AM_TRANSFERSOURCE_SFTP_ADDRESS", "sftp.example.com")
+	t.Setenv("ENDURO_AM_TRANSFERSOURCE_SFTP_PORT", "2222")
+	t.Setenv("ENDURO_AM_TRANSFERSOURCE_SFTP_USERNAME", "user")
+	t.Setenv("ENDURO_AM_TRANSFERSOURCE_SFTP_PRIVATEKEYPATH", "/keys/id_ed25519")
+
+	dir := fs.NewDir(t, "", fs.WithFile("enduro.toml", testConfig))
+
+	var c config.Configuration
+	_, _, err := config.Read(&c, dir.Join("enduro.toml"))
+	assert.NilError(t, err)
+	assert.DeepEqual(t, c.AM.TransferSource, transfersource.Config{
+		SFTP: types.SFTPConfig{
+			Address:        "sftp.example.com",
+			Port:           2222,
+			Username:       "user",
+			PrivateKeyPath: "/keys/id_ed25519",
+		},
+	})
+
+	t.Setenv("ENDURO_AM_TRANSFERSOURCE_URL", "file:///transfers")
+	_, _, err = config.Read(&config.Configuration{}, dir.Join("enduro.toml"))
+	assert.ErrorContains(t, err, "transfer source: only one of url, bucket, or sftp can be set")
 }

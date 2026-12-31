@@ -16,12 +16,19 @@ requests.
 
 ### Added
 
+- Upload Archivematica transfers to a filesystem directory, SFTP server, or
+  object store, using the new `[am.transferSource]` config ([#1880], [#1394])
 - Add port, private key, and known hosts options to the SFTP storage location
   config ([#1880])
 
 ### Changed
 
 - Make the password optional in the SFTP storage location config ([#1880])
+
+### Deprecated
+
+- Deprecate the `[am.sftp]` config, use `[am.transferSource.sftp]` instead
+  ([#1880])
 
 ### Fixed
 
@@ -580,6 +587,7 @@ Initial release.
 [#1449]: https://github.com/artefactual-sdps/enduro/issues/1449
 [#1405]: https://github.com/artefactual-sdps/enduro/issues/1405
 [#1401]: https://github.com/artefactual-sdps/enduro/issues/1401
+[#1394]: https://github.com/artefactual-sdps/enduro/issues/1394
 [#1384]: https://github.com/artefactual-sdps/enduro/issues/1384
 [#1383]: https://github.com/artefactual-sdps/enduro/issues/1383
 [#1382]: https://github.com/artefactual-sdps/enduro/issues/1382

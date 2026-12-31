@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/artefactual-sdps/enduro/internal/sftp"
+	"github.com/artefactual-sdps/enduro/internal/transfersource"
 )
 
 type Config struct {
@@ -19,7 +20,15 @@ type Config struct {
 	// Archivematica processing configuration to use (default: "automated").
 	ProcessingConfig string
 
-	// SFTP configuration for uploading transfers to Archivematica.
+	// TransferSource configures the location used to upload transfers to
+	// Archivematica. It must be the directory or bucket identified by
+	// TransferSourcePath.
+	TransferSource transfersource.Config
+
+	// SFTP configuration for uploading transfers to Archivematica. It is only
+	// used when TransferSource is empty.
+	//
+	// Deprecated: use TransferSource.
 	SFTP sftp.Config
 
 	// TransferSourcePath is the path to an Archivematica transfer source
@@ -44,4 +53,9 @@ type Config struct {
 	// TransferDeadline is the maximum time to wait for a transfer to complete.
 	// Set to zero for no deadline.
 	TransferDeadline time.Duration
+}
+
+// Validate implements config.ConfigurationValidator.
+func (c Config) Validate() error {
+	return c.TransferSource.Validate()
 }
